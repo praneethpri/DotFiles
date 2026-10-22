@@ -10,9 +10,9 @@
 (use-package doom-themes
   :ensure t
   :config
-  (load-theme 'doom-pine t)
+  (load-theme 'doom-zenburn t)
   (doom-themes-visual-bell-config))
-(setq doom-theme 'doom-pine)
+(setq doom-theme 'doom-zenburn)
 #+end_src
 
 - Unsetting the rainbow mode
