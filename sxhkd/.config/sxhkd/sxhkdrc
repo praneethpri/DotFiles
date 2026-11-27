@@ -84,6 +84,8 @@ super + {o,i}
 super + {_,shift + }{1-9,0}
 	bspc {desktop -f,node -d} '^{1-9,10}'
 
+super + alt + {_,shift +}w; {1,2,3,4,5}
+    bspc {desktop -f,node -f} '^'{11,12,13,14,15}
 #
 # preselect
 #
@@ -131,9 +133,6 @@ super + {F11, F12}
 
 super + shift + {F11, F12}
     pactl set-sink-volume @DEFAULT_SINK@ {-5%,+5%}
-
-# super + shift + p
-#    clipmenu
 
 super + semicolon
     flatpak run xyz.riothedev.emojify

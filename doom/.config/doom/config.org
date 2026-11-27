@@ -10,9 +10,9 @@
 (use-package doom-themes
   :ensure t
   :config
-  (load-theme 'doom-zenburn t)
+  (load-theme 'doom-miramare t)
   (doom-themes-visual-bell-config))
-(setq doom-theme 'doom-zenburn)
+(setq doom-theme 'doom-miramare)
 #+end_src
 
 - Unsetting the rainbow mode
@@ -22,7 +22,7 @@
 
 - Setting the font
 #+begin_src emacs-lisp :tangle config.el
-(setq doom-font (font-spec :family "IBM Plex Mono"  :size 16 :weight 'semi-bold)
+(setq doom-font (font-spec :family "Google Sans CodE"  :size 16 :weight 'semi-bold)
       doom-variable-pitch-font (font-spec :family "Liga SFMono Nerd Font" :size 13 :weight 'regular))
 #+end_src
 
@@ -133,6 +133,14 @@ Dired is the emacs' file manager. It is accessible with either =M-x dired= or =C
 (setq dired-dwim-target t)
 #+end_src
 
+- Setting the Dired to open specific files with their own programs
+
+#+begin_src emacs-lisp :tangle config.el
+(with-eval-after-load 'dired
+  (require 'dired-x)
+  (setq dired-guess-shell-alist-user
+        '(("\\.odt\\'" "libreoffice"))))
+#+end_src
 *** VTerm
 
 VTerm is a terminal emulator for emacs.

@@ -1,13 +1,13 @@
 (use-package doom-themes
   :ensure t
   :config
-  (load-theme 'doom-zenburn t)
+  (load-theme 'doom-miramare t)
   (doom-themes-visual-bell-config))
-(setq doom-theme 'doom-zenburn)
+(setq doom-theme 'doom-miramare)
 
 (rainbow-mode -1)
 
-(setq doom-font (font-spec :family "IBM Plex Mono"  :size 16 :weight 'semi-bold)
+(setq doom-font (font-spec :family "Google Sans CodE"  :size 16 :weight 'semi-bold)
       doom-variable-pitch-font (font-spec :family "Liga SFMono Nerd Font" :size 13 :weight 'regular))
 
 (setq display-line-numbers-type t)
@@ -53,6 +53,11 @@
         '(vc-state-icon file-slots icons file-size)))
 
 (setq dired-dwim-target t)
+
+(with-eval-after-load 'dired
+  (require 'dired-x)
+  (setq dired-guess-shell-alist-user
+        '(("\\.odt\\'" "libreoffice"))))
 
 (setq vterm-shell "/usr/bin/fish")
 
