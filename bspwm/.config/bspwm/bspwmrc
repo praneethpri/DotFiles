@@ -15,7 +15,7 @@ bspc rule -a Pcmanfm state=floating rectangle=700x400+0+0 center=true
 bspc rule -a Doublecmd state=floating rectangle=700x400+0+0 center=true
 bspc rule -a pavucontrol state=floating rectangle=1000x600+0+0 center=true
 bspc rule -a mini-text state=floating rectangle=500x200+0+0 center=true
-bspc rule -a xterm-256color state=floating rectangle=600x200+750+25 manage=on
+bspc rule -a xterm-256color state=floating rectangle=780x260+570+25 manage=on
 bspc rule -a Brave-browser desktop=2
 bspc rule -a alacritty desktop=1
 bspc rule -a gnome-calculator state=floating rectangle=350x600+0+0 center=true
