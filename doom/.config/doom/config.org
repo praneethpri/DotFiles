@@ -209,3 +209,14 @@ VTerm is a terminal emulator for emacs.
   (setq jira-base-url "https://simplyxity.atlassian.net"
         jira-api-version 3))
 #+end_src
+
+**** Codex
+#+begin_src emacs-lisp :tangle config.el
+(use-package! codex
+  :commands codex
+  :init
+  (setq codex-terminal-backend 'vterm))
+
+(map! :leader
+      :desc "Open Codex" "v c" #'codex)
+#+end_src

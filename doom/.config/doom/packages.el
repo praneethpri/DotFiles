@@ -55,3 +55,7 @@
 (package! sudo-edit)
 (package! web-mode)
 (package! jira)
+
+(package! codex
+  :recipe (:host github :repo "benthamite/codex")
+  :pin "5810a6265e330a1701ba414898289a4db1a8a617")

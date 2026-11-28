@@ -91,3 +91,11 @@
   :config
   (setq jira-base-url "https://simplyxity.atlassian.net"
         jira-api-version 3))
+
+(use-package! codex
+  :commands codex
+  :init
+  (setq codex-terminal-backend 'vterm))
+
+(map! :leader
+      :desc "Open Codex" "v c" #'codex)
