@@ -58,4 +58,5 @@ zellij/cached_layouts/
 # These apps are purely configuration-driven; no dynamic internal junk to ignore
 
 .ssh/
-.config/fish/fish_variables
+lazy_lock.json
+fish_variables*
