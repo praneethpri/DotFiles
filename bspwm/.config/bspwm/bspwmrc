@@ -46,3 +46,6 @@ picom &
 xautolock -time 10 -locker slock &
 clipmenud &
 
+# Start the Dropbox daemon from its Debian container.
+/usr/bin/distrobox enter debian-stable -- /usr/bin/dropbox start </dev/null &
+
