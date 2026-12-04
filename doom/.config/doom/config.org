@@ -220,3 +220,62 @@ VTerm is a terminal emulator for emacs.
 (map! :leader
       :desc "Open Codex" "v c" #'codex)
 #+end_src
+
+**** KeePassXC
+#+begin_src emacs-lisp :tangle config.el
+(defun my/keepass-mode-cli (command path &rest options)
+  "Run KeePassXC COMMAND on PATH with OPTIONS, passing the password on stdin."
+  (let ((database keepass-mode-db)
+        (password keepass-mode-password)
+        (cli (expand-file-name "~/.local/bin/keepassxc-cli")))
+    (with-temp-buffer
+      (insert password "\n")
+      (let ((status (apply #'call-process-region
+                           (point-min) (point-max) cli t '(t nil) nil
+                           command "--quiet"
+                           (append options (list database)
+                                   (unless (equal path "") (list path))))))
+        (unless (eq status 0)
+          (user-error "KeePassXC could not %s the database or entry" command))
+        (buffer-string)))))
+
+(defun my/keepass-mode-entries (group)
+  (split-string (my/keepass-mode-cli "ls" group) "\n" t))
+
+(defun my/keepass-mode-entry (entry)
+  (my/keepass-mode-cli "show" entry))
+
+(defun my/keepass-mode-field (field entry)
+  (string-remove-suffix "\n"
+                        (my/keepass-mode-cli "show" entry "--attributes" field)))
+
+(after! keepass-mode
+  (advice-add 'keepass-mode-get-entries :override #'my/keepass-mode-entries)
+  (advice-add 'keepass-mode-get-entry :override #'my/keepass-mode-entry)
+  (advice-add 'keepass-mode-get :override #'my/keepass-mode-field))
+
+(after! evil
+  (evil-set-initial-state 'keepass-mode 'emacs))
+
+(defun my/keepassxc-open (database)
+  "Browse a local KeePass DATABASE with keepass-mode."
+  (interactive (list (read-file-name "KeePass database: " nil nil t)))
+  (when (or (file-remote-p database) (not (file-regular-p database)))
+    (user-error "Select a local KeePass database file"))
+  (require 'keepass-mode)
+  (let* ((database (file-truename database))
+         (name (format "*KeePass: %s*" database))
+         (buffer (or (get-buffer name) (get-buffer-create name))))
+    (condition-case err
+        (with-current-buffer buffer
+          (unless (eq major-mode 'keepass-mode)
+            (setq-local buffer-file-truename database)
+            (keepass-mode)))
+      ((error quit)
+       (kill-buffer buffer)
+       (signal (car err) (cdr err))))
+    (pop-to-buffer buffer)))
+
+(map! :leader
+      :desc "Browse KeePass database" "k k" #'my/keepassxc-open)
+#+end_src
