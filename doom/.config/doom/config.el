@@ -103,18 +103,20 @@
 (defun my/keepass-mode-cli (command path &rest options)
   "Run KeePassXC COMMAND on PATH with OPTIONS, passing the password on stdin."
   (let ((database keepass-mode-db)
-        (password keepass-mode-password)
+        (password (read-passwd "KeePass master password: "))
         (cli (expand-file-name "~/.local/bin/keepassxc-cli")))
-    (with-temp-buffer
-      (insert password "\n")
-      (let ((status (apply #'call-process-region
-                           (point-min) (point-max) cli t '(t nil) nil
-                           command "--quiet"
-                           (append options (list database)
-                                   (unless (equal path "") (list path))))))
-        (unless (eq status 0)
-          (user-error "KeePassXC could not %s the database or entry" command))
-        (buffer-string)))))
+    (unwind-protect
+      (with-temp-buffer
+        (insert password "\n")
+        (let ((status (apply #'call-process-region
+                             (point-min) (point-max) cli t '(t nil) nil
+                             command "--quiet"
+                             (append options (list database)
+                                     (unless (equal path "") (list path))))))
+          (unless (eq status 0)
+            (user-error "KeePassXC could not %s the database or entry" command))
+          (buffer-string)))
+      (clear-string password))))
 
 (defun my/keepass-mode-entries (group)
   (split-string (my/keepass-mode-cli "ls" group) "\n" t))
@@ -126,7 +128,23 @@
   (string-remove-suffix "\n"
                         (my/keepass-mode-cli "show" entry "--attributes" field)))
 
+(defun my/keepass-mode-refresh ()
+  "Reload the current group from the database file."
+  (interactive)
+  (keepass-mode-open))
+
+(defun my/keepass-mode-copy (field)
+  "Copy FIELD to the clipboard without adding it to the kill ring."
+  (let ((entry (aref (tabulated-list-get-entry) 0)))
+    (when (keepass-mode-is-group-p entry)
+      (user-error "Select an entry to copy"))
+    (gui-set-selection 'CLIPBOARD (keepass-mode-get field entry))
+    (message "Copied to clipboard")))
+
 (after! keepass-mode
+  (advice-add 'keepass-mode-ask-password :override (lambda () ""))
+  (advice-add 'keepass-mode-copy :override #'my/keepass-mode-copy)
+  (define-key keepass-mode-map (kbd "g") #'my/keepass-mode-refresh)
   (advice-add 'keepass-mode-get-entries :override #'my/keepass-mode-entries)
   (advice-add 'keepass-mode-get-entry :override #'my/keepass-mode-entry)
   (advice-add 'keepass-mode-get :override #'my/keepass-mode-field))
@@ -145,7 +163,8 @@
          (buffer (or (get-buffer name) (get-buffer-create name))))
     (condition-case err
         (with-current-buffer buffer
-          (unless (eq major-mode 'keepass-mode)
+          (if (eq major-mode 'keepass-mode)
+              (my/keepass-mode-refresh)
             (setq-local buffer-file-truename database)
             (keepass-mode)))
       ((error quit)
