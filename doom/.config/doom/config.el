@@ -155,6 +155,11 @@
     (message "Copied to clipboard")))
 
 (after! keepass-mode
+  (add-to-list 'doom-real-buffer-modes 'keepass-mode)
+  (after! evil
+    (evil-define-key* 'emacs keepass-mode-map
+      (kbd doom-leader-key) #'doom/leader
+      (kbd "C-w") #'evil-window-map))
   (advice-add 'keepass-mode-ask-password :override (lambda () ""))
   (advice-add 'keepass-mode-copy :override #'my/keepass-mode-copy)
   (define-key keepass-mode-map (kbd "g") #'my/keepass-mode-refresh)
@@ -183,7 +188,7 @@
       ((error quit)
        (kill-buffer buffer)
        (signal (car err) (cdr err))))
-    (pop-to-buffer buffer)))
+    (switch-to-buffer buffer)))
 
 (map! :leader
       :desc "Browse KeePass database" "k k" #'my/keepassxc-open)
