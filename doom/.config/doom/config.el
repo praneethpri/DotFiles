@@ -10,6 +10,19 @@
 (setq doom-font (font-spec :family "Google Sans CodE"  :size 16 :weight 'semi-bold)
       doom-variable-pitch-font (font-spec :family "Liga SFMono Nerd Font" :size 13 :weight 'regular))
 
+(when (modulep! :ui tabs)
+  (defun my/new-buffer-tab ()
+    "Create and switch to a blank buffer for Centaur Tabs."
+    (interactive)
+    (switch-to-buffer (generate-new-buffer "Untitled")))
+
+  (map! :leader
+        (:prefix ("T" . "buffer tabs")
+         :desc "New buffer tab" "t" #'my/new-buffer-tab
+         :desc "Next buffer tab" "n" #'centaur-tabs-forward
+         :desc "Previous buffer tab" "p" #'centaur-tabs-backward
+         :desc "Close current buffer tab" "c" #'kill-current-buffer)))
+
 (setq display-line-numbers-type t)
 
 (setq select-enable-clipboard t)

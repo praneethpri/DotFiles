@@ -26,6 +26,22 @@
       doom-variable-pitch-font (font-spec :family "Liga SFMono Nerd Font" :size 13 :weight 'regular))
 #+end_src
 
+- Buffer tabs (enabled by =:ui tabs= in =init.el=)
+#+begin_src emacs-lisp :tangle config.el
+(when (modulep! :ui tabs)
+  (defun my/new-buffer-tab ()
+    "Create and switch to a blank buffer for Centaur Tabs."
+    (interactive)
+    (switch-to-buffer (generate-new-buffer "Untitled")))
+
+  (map! :leader
+        (:prefix ("T" . "buffer tabs")
+         :desc "New buffer tab" "t" #'my/new-buffer-tab
+         :desc "Next buffer tab" "n" #'centaur-tabs-forward
+         :desc "Previous buffer tab" "p" #'centaur-tabs-backward
+         :desc "Close current buffer tab" "c" #'kill-current-buffer)))
+#+end_src
+
 - Show line numbers
 #+begin_src emacs-lisp :tangle config.el
 (setq display-line-numbers-type t)
