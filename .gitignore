@@ -33,6 +33,7 @@ fish/fish_history
 .shadow/
 .elc
 doom/.local/
+/doom/.config/doom/local.el
 nvim/.replit
 */.git/
 */pack/

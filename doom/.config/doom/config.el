@@ -113,6 +113,11 @@
 (map! :leader
       :desc "Open Codex" "v c" #'codex)
 
+(defvar my/keepassxc-default-database nil
+  "Local KeePass database to open when invoked without a prefix argument.")
+
+(load (expand-file-name "local.el" doom-user-dir) 'noerror 'nomessage)
+
 (defun my/keepass-mode-cli (command path &rest options)
   "Run KeePassXC COMMAND on PATH with OPTIONS, passing the password on stdin."
   (let ((database keepass-mode-db)
@@ -171,8 +176,13 @@
   (evil-set-initial-state 'keepass-mode 'emacs))
 
 (defun my/keepassxc-open (database)
-  "Browse a local KeePass DATABASE with keepass-mode."
-  (interactive (list (read-file-name "KeePass database: " nil nil t)))
+  "Browse a local KeePass DATABASE.  With a prefix argument, prompt for it."
+  (interactive
+   (list (if (and (not current-prefix-arg)
+                  my/keepassxc-default-database
+                  (file-regular-p my/keepassxc-default-database))
+             my/keepassxc-default-database
+           (read-file-name "KeePass database: " nil nil t))))
   (when (or (file-remote-p database) (not (file-regular-p database)))
     (user-error "Select a local KeePass database file"))
   (require 'keepass-mode)
